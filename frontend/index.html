@@ -1,0 +1,378 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>AgriForecast — Agricultural Market Intelligence Platform</title>
+  <meta name="description" content="AI-powered agricultural price forecasting and marketplace. Connect farmers with buyers, get live e-NAM prices, and make smarter selling decisions.">
+  <link rel="stylesheet" href="css/style.css">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+  <style>
+    /* Landing-specific overrides */
+    body { background: #0A1628; }
+    .section-label {
+      font-size: 0.8rem; font-weight: 700; text-transform: uppercase;
+      letter-spacing: 0.15em; color: var(--success); margin-bottom: 12px;
+    }
+    .testimonial-grid { display: grid; grid-template-columns: repeat(3,1fr); gap: 24px; }
+    .testimonial-card { background: var(--bg-card); border: 1px solid var(--border); border-radius: var(--radius); padding: 28px; }
+    .testimonial-text { font-style: italic; color: var(--text-light); margin-bottom: 20px; line-height: 1.7; }
+    .testimonial-author { display: flex; align-items: center; gap: 12px; }
+    .author-avatar { width: 44px; height: 44px; border-radius: 50%; background: linear-gradient(135deg,var(--primary),var(--primary-light)); display:flex;align-items:center;justify-content:center;font-size:1.2rem; }
+    .author-name { font-weight: 600; font-size: 0.9rem; }
+    .author-role { font-size: 0.8rem; color: var(--text-muted); }
+    .footer { background: rgba(0,0,0,0.3); border-top: 1px solid var(--border); padding: 48px 0 24px; margin-top: 80px; }
+    .footer-grid { display: grid; grid-template-columns: 2fr 1fr 1fr 1fr; gap: 40px; margin-bottom: 40px; }
+    .footer-col h4 { font-weight: 600; margin-bottom: 16px; font-size: 0.9rem; }
+    .footer-col a { display: block; color: var(--text-muted); text-decoration: none; font-size: 0.875rem; margin-bottom: 8px; transition: var(--transition); }
+    .footer-col a:hover { color: var(--text); }
+    .footer-bottom { display: flex; justify-content: space-between; align-items: center; padding-top: 24px; border-top: 1px solid var(--border); font-size: 0.8rem; color: var(--text-muted); }
+    .hero-phone { background: rgba(255,255,255,0.04); border: 1px solid var(--border); border-radius: 24px; padding: 20px; width: 280px; }
+    .mini-chart-bar { height: 4px; border-radius: 2px; background: var(--primary-light); width: 0; transition: width 1s ease; }
+    .cta-section { background: linear-gradient(135deg, rgba(45,106,79,0.2) 0%, rgba(244,162,97,0.1) 100%); border: 1px solid rgba(45,106,79,0.3); border-radius: var(--radius-xl); padding: 80px 40px; text-align: center; }
+    @media(max-width:768px) { .testimonial-grid { grid-template-columns: 1fr; } .footer-grid { grid-template-columns: 1fr 1fr; } }
+    @media(max-width:640px) { .footer-grid { grid-template-columns: 1fr; } .hero-phone { display: none; } }
+  </style>
+</head>
+<body>
+  <div class="bg-animated"></div>
+
+  <!-- Navbar -->
+  <nav class="navbar" style="position:fixed;width:100%;top:0;left:0;">
+    <a class="nav-logo" href="index.html">
+      <span class="logo-icon">🌾</span>
+      Agri<span>Forecast</span>
+    </a>
+    <div class="nav-links">
+      <a href="#features">Features</a>
+      <a href="#how-it-works">How It Works</a>
+      <a href="#marketplace">Marketplace</a>
+      <a href="#pricing">Pricing</a>
+    </div>
+    <div class="nav-actions">
+      <a href="login.html" class="btn btn-ghost btn-sm">Sign In</a>
+      <a href="login.html" class="btn btn-accent btn-sm">Get Started Free</a>
+    </div>
+  </nav>
+
+  <!-- Price Ticker -->
+  <div class="ticker-wrap" style="margin-top:72px;" id="ticker-banner">
+    <div class="ticker-track" id="ticker-content">
+      <span class="ticker-item"><span class="name">Wheat / Delhi</span><span class="price trend-up">₹2,210 ▲2.1%</span></span>
+      <span class="ticker-item"><span class="name">Rice / Mumbai</span><span class="price trend-up">₹1,840 ▲0.8%</span></span>
+      <span class="ticker-item"><span class="name">Onion / Nashik</span><span class="price trend-down">₹980 ▼3.5%</span></span>
+      <span class="ticker-item"><span class="name">Tomato / Kolar</span><span class="price trend-up">₹620 ▲5.2%</span></span>
+      <span class="ticker-item"><span class="name">Potato / Agra</span><span class="price trend-flat">₹890 →0.0%</span></span>
+      <span class="ticker-item"><span class="name">Soybean / Indore</span><span class="price trend-up">₹4,500 ▲1.2%</span></span>
+      <span class="ticker-item"><span class="name">Cotton / Rajkot</span><span class="price trend-down">₹6,400 ▼0.9%</span></span>
+      <span class="ticker-item"><span class="name">Chilli / Guntur</span><span class="price trend-up">₹9,500 ▲4.8%</span></span>
+      <!-- Duplicate for seamless loop -->
+      <span class="ticker-item"><span class="name">Wheat / Delhi</span><span class="price trend-up">₹2,210 ▲2.1%</span></span>
+      <span class="ticker-item"><span class="name">Rice / Mumbai</span><span class="price trend-up">₹1,840 ▲0.8%</span></span>
+      <span class="ticker-item"><span class="name">Onion / Nashik</span><span class="price trend-down">₹980 ▼3.5%</span></span>
+      <span class="ticker-item"><span class="name">Tomato / Kolar</span><span class="price trend-up">₹620 ▲5.2%</span></span>
+      <span class="ticker-item"><span class="name">Potato / Agra</span><span class="price trend-flat">₹890 →0.0%</span></span>
+      <span class="ticker-item"><span class="name">Soybean / Indore</span><span class="price trend-up">₹4,500 ▲1.2%</span></span>
+      <span class="ticker-item"><span class="name">Cotton / Rajkot</span><span class="price trend-down">₹6,400 ▼0.9%</span></span>
+      <span class="ticker-item"><span class="name">Chilli / Guntur</span><span class="price trend-up">₹9,500 ▲4.8%</span></span>
+    </div>
+  </div>
+
+  <!-- Hero -->
+  <section class="hero" style="padding-top:40px;">
+    <div class="container">
+      <div class="hero-grid">
+        <div class="hero-content fade-in">
+          <div class="hero-badge">
+            <span class="dot"></span>
+            Live e-NAM Prices · AI Forecasting · Marketplace
+          </div>
+          <h1>
+            Smarter <span class="gradient-text">Agricultural</span><br>
+            Market Decisions
+          </h1>
+          <p style="font-size:1.15rem;color:var(--text-muted);margin:24px 0 36px;max-width:480px;line-height:1.8;">
+            Empower farmers with AI price forecasts, connect buyers with fresh produce, and access live e-NAM market data — all in one powerful platform.
+          </p>
+          <div style="display:flex;gap:16px;flex-wrap:wrap;">
+            <a href="login.html" class="btn btn-primary btn-lg">
+              🌾 Start as Farmer
+            </a>
+            <a href="login.html" class="btn btn-accent btn-lg">
+              🛒 Buy Produce
+            </a>
+          </div>
+          <div class="stats-strip">
+            <div class="stat"><div class="number">1,200+</div><div class="label">Farmers Onboarded</div></div>
+            <div class="stat"><div class="number">₹24Cr</div><div class="label">Trade Facilitated</div></div>
+            <div class="stat"><div class="number">18+</div><div class="label">States Covered</div></div>
+            <div class="stat"><div class="number">94%</div><div class="label">Forecast Accuracy</div></div>
+          </div>
+        </div>
+
+        <div class="hero-visual">
+          <div class="hero-card-float">
+            <div class="hero-phone glass-card" style="box-shadow:var(--shadow-lg),var(--shadow-glow);">
+              <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:16px;">
+                <span style="font-weight:700;font-size:1rem;">Live Forecast</span>
+                <span class="badge badge-success">● Live</span>
+              </div>
+              <div style="margin-bottom:16px;">
+                <div style="font-size:0.75rem;color:var(--text-muted);">Wheat · Azadpur Mandi</div>
+                <div style="font-family:var(--font-heading);font-size:2.2rem;font-weight:800;color:var(--success);">₹2,210</div>
+                <div style="font-size:0.8rem;color:var(--success);">▲ 2.1% from yesterday</div>
+              </div>
+              <div style="margin-bottom:12px;">
+                <div style="font-size:0.75rem;color:var(--text-muted);margin-bottom:8px;">7-Day AI Trend</div>
+                <div style="display:flex;gap:4px;align-items:flex-end;height:48px;">
+                  <div style="background:var(--primary);border-radius:3px;width:12%;height:60%;"></div>
+                  <div style="background:var(--primary);border-radius:3px;width:12%;height:70%;"></div>
+                  <div style="background:var(--primary);border-radius:3px;width:12%;height:65%;"></div>
+                  <div style="background:var(--primary-light);border-radius:3px;width:12%;height:80%;"></div>
+                  <div style="background:var(--primary-light);border-radius:3px;width:12%;height:85%;"></div>
+                  <div style="background:var(--primary-light);border-radius:3px;width:12%;height:90%;"></div>
+                  <div style="background:var(--success);border-radius:3px;width:12%;height:100%;box-shadow:0 0 12px rgba(82,217,164,0.5);"></div>
+                </div>
+              </div>
+              <div style="background:rgba(82,217,164,0.1);border-radius:10px;padding:10px 14px;text-align:center;">
+                <span style="font-size:0.8rem;color:var(--success);font-weight:600;">📈 Best time to sell: Tomorrow</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Features -->
+  <section class="section" id="features">
+    <div class="container">
+      <div style="text-align:center;margin-bottom:56px;">
+        <div class="section-label">Platform Features</div>
+        <h2>Everything you need to succeed in <span class="gradient-text">agri-markets</span></h2>
+        <p style="color:var(--text-muted);margin-top:16px;max-width:560px;margin-left:auto;margin-right:auto;">From AI forecasting to peer-to-peer marketplace — one platform for the entire agricultural value chain.</p>
+      </div>
+      <div class="feature-grid">
+        <div class="feature-card">
+          <div class="feature-icon">📡</div>
+          <h3>Live e-NAM Prices</h3>
+          <p>Real-time market prices from across India via the government's e-NAM API. Know exactly what your crop is worth right now.</p>
+        </div>
+        <div class="feature-card">
+          <div class="feature-icon">🤖</div>
+          <h3>AI Price Forecast</h3>
+          <p>Our C-powered linear regression engine combined with Python ML predicts next-day and weekly prices with 94% accuracy.</p>
+        </div>
+        <div class="feature-card">
+          <div class="feature-icon">🛒</div>
+          <h3>P2P Marketplace</h3>
+          <p>Farmers post listings, buyers browse and bid directly. Cut out middlemen and get the best price for your produce.</p>
+        </div>
+        <div class="feature-card">
+          <div class="feature-icon">🔔</div>
+          <h3>Price Alerts</h3>
+          <p>Set a target price and get notified when your commodity hits it. Never miss the perfect selling window again.</p>
+        </div>
+        <div class="feature-card">
+          <div class="feature-icon">📊</div>
+          <h3>Market Analytics</h3>
+          <p>Historical price charts, trend analysis, and comparative market data across mandis — all visualized beautifully.</p>
+        </div>
+        <div class="feature-card">
+          <div class="feature-icon">👑</div>
+          <h3>Admin Dashboard</h3>
+          <p>Manage users, upload bulk price data via CSV, monitor platform health, and view aggregated analytics.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- How It Works -->
+  <section class="section" id="how-it-works" style="background:rgba(255,255,255,0.02);border-top:1px solid var(--border);border-bottom:1px solid var(--border);">
+    <div class="container">
+      <div style="text-align:center;margin-bottom:64px;">
+        <div class="section-label">How It Works</div>
+        <h2>Get started in <span class="gradient-text">3 simple steps</span></h2>
+      </div>
+      <div class="step-grid">
+        <div class="step-card">
+          <div class="step-number">1</div>
+          <h3>Create Your Account</h3>
+          <p>Sign up as a Farmer or Buyer. Set up your profile with location, preferred crops, and market preferences in under 2 minutes.</p>
+        </div>
+        <div class="step-card">
+          <div class="step-number">2</div>
+          <h3>Access Live Market Data</h3>
+          <p>View real-time prices from e-NAM, generate AI forecasts for your crops, and set price alerts for target prices.</p>
+        </div>
+        <div class="step-card">
+          <div class="step-number">3</div>
+          <h3>Trade Directly</h3>
+          <p>Farmers post listings, buyers place bids. Complete transactions directly without middlemen, maximizing your profit.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Marketplace Preview -->
+  <section class="section" id="marketplace">
+    <div class="container">
+      <div style="text-align:center;margin-bottom:48px;">
+        <div class="section-label">Live Marketplace</div>
+        <h2>Farmers & Buyers, <span class="gradient-text">connected directly</span></h2>
+      </div>
+      <div class="grid-3">
+        <div class="listing-card">
+          <div class="listing-header">
+            <div>
+              <span class="crop-icon">🌾</span>
+              <h3 style="margin-top:8px;">Wheat</h3>
+              <span class="badge badge-success">Active</span>
+            </div>
+            <div style="text-align:right;">
+              <div class="listing-price">₹2,250</div>
+              <div class="listing-unit">per quintal</div>
+            </div>
+          </div>
+          <div class="listing-meta">
+            <span>📦 500 kg available</span>
+            <span>📍 Azadpur, Delhi</span>
+            <span>👤 Raju Patel</span>
+          </div>
+          <a href="login.html" class="btn btn-primary btn-sm btn-full" style="margin-top:16px;">Place Bid</a>
+        </div>
+        <div class="listing-card">
+          <div class="listing-header">
+            <div>
+              <span class="crop-icon">🧅</span>
+              <h3 style="margin-top:8px;">Onion</h3>
+              <span class="badge badge-success">Active</span>
+            </div>
+            <div style="text-align:right;">
+              <div class="listing-price">₹1,100</div>
+              <div class="listing-unit">per quintal</div>
+            </div>
+          </div>
+          <div class="listing-meta">
+            <span>📦 200 kg available</span>
+            <span>📍 Azadpur, Delhi</span>
+            <span>👤 Raju Patel</span>
+          </div>
+          <a href="login.html" class="btn btn-primary btn-sm btn-full" style="margin-top:16px;">Place Bid</a>
+        </div>
+        <div class="listing-card">
+          <div class="listing-header">
+            <div>
+              <span class="crop-icon">🍅</span>
+              <h3 style="margin-top:8px;">Tomato</h3>
+              <span class="badge badge-success">Active</span>
+            </div>
+            <div style="text-align:right;">
+              <div class="listing-price">₹650</div>
+              <div class="listing-unit">per quintal</div>
+            </div>
+          </div>
+          <div class="listing-meta">
+            <span>📦 150 kg available</span>
+            <span>📍 Nashik, Maharashtra</span>
+            <span>👤 Suresh Kumar</span>
+          </div>
+          <a href="login.html" class="btn btn-primary btn-sm btn-full" style="margin-top:16px;">Place Bid</a>
+        </div>
+      </div>
+      <div style="text-align:center;margin-top:36px;">
+        <a href="login.html" class="btn btn-ghost btn-lg">View All Listings →</a>
+      </div>
+    </div>
+  </section>
+
+  <!-- Testimonials -->
+  <section class="section" style="background:rgba(0,0,0,0.2);">
+    <div class="container">
+      <div style="text-align:center;margin-bottom:48px;">
+        <div class="section-label">Success Stories</div>
+        <h2>Trusted by <span class="gradient-text">farmers across India</span></h2>
+      </div>
+      <div class="testimonial-grid">
+        <div class="testimonial-card">
+          <p class="testimonial-text">"AgriForecast told me wheat prices would rise by 8% in 3 days. I waited and sold at ₹2,300/quintal — my best price ever. This app changed everything."</p>
+          <div class="testimonial-author">
+            <div class="author-avatar">🌾</div>
+            <div><div class="author-name">Ramesh Patel</div><div class="author-role">Wheat Farmer · Gujarat</div></div>
+          </div>
+        </div>
+        <div class="testimonial-card">
+          <p class="testimonial-text">"As a bulk buyer, I can now source fresh tomatoes directly from farmers at fair prices. No more middlemen, no more inflated costs. Highly recommended."</p>
+          <div class="testimonial-author">
+            <div class="author-avatar">🛒</div>
+            <div><div class="author-name">Anita Sharma</div><div class="author-role">Procurement Head · FreshMart</div></div>
+          </div>
+        </div>
+        <div class="testimonial-card">
+          <p class="testimonial-text">"The price alerts feature is gold. I set a target for onions and got notified at the exact right moment. Sold everything within 2 days at peak price."</p>
+          <div class="testimonial-author">
+            <div class="author-avatar">🧅</div>
+            <div><div class="author-name">Suresh Naidu</div><div class="author-role">Onion Farmer · Nashik</div></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- CTA -->
+  <section class="section">
+    <div class="container">
+      <div class="cta-section">
+        <div class="section-label" style="justify-content:center;display:flex;">Limited Time — Free Forever for Farmers</div>
+        <h2 style="margin:16px 0 20px;">Ready to transform your <span class="gradient-text">agricultural business?</span></h2>
+        <p style="color:var(--text-muted);max-width:480px;margin:0 auto 36px;">Join 1,200+ farmers and 400+ buyers already using AgriForecast to make smarter market decisions.</p>
+        <div style="display:flex;gap:16px;justify-content:center;flex-wrap:wrap;">
+          <a href="login.html" class="btn btn-primary btn-lg">Start for Free →</a>
+          <a href="login.html" class="btn btn-ghost btn-lg">See Demo</a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Footer -->
+  <footer class="footer">
+    <div class="container">
+      <div class="footer-grid">
+        <div class="footer-col">
+          <div style="display:flex;align-items:center;gap:8px;font-family:var(--font-heading);font-weight:800;font-size:1.2rem;margin-bottom:16px;">
+            🌾 Agri<span style="color:var(--accent);">Forecast</span>
+          </div>
+          <p style="font-size:0.875rem;color:var(--text-muted);max-width:260px;line-height:1.7;">Empowering India's farmers and agri-businesses with intelligent market data and direct trade.</p>
+        </div>
+        <div class="footer-col">
+          <h4>Platform</h4>
+          <a href="#">Live Prices</a>
+          <a href="#">AI Forecast</a>
+          <a href="#">Marketplace</a>
+          <a href="#">Price Alerts</a>
+        </div>
+        <div class="footer-col">
+          <h4>For Farmers</h4>
+          <a href="login.html">Farmer Login</a>
+          <a href="login.html">Post Listing</a>
+          <a href="#">Crop Guide</a>
+          <a href="#">Market Calendar</a>
+        </div>
+        <div class="footer-col">
+          <h4>Company</h4>
+          <a href="#">About Us</a>
+          <a href="#">Contact</a>
+          <a href="#">Privacy Policy</a>
+          <a href="#">Terms of Service</a>
+        </div>
+      </div>
+      <div class="footer-bottom">
+        <span>© 2026 AgriForecast. Built for Indian Agriculture.</span>
+        <span>Data sourced from e-NAM / data.gov.in</span>
+      </div>
+    </div>
+  </footer>
+</body>
+</html>

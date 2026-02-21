@@ -1,0 +1,291 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AgriForecast — Farmer Dashboard</title>
+    <link rel="stylesheet" href="css/style.css">
+    <link
+        href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Inter:wght@400;500;600&display=swap"
+        rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+
+<body>
+    <div class="bg-animated"></div>
+
+    <!-- Price Ticker -->
+    <div class="ticker-wrap" id="price-ticker">
+        <div class="ticker-track" id="ticker-inner">Loading live prices...</div>
+    </div>
+
+    <!-- Navbar -->
+    <nav class="navbar">
+        <a class="nav-logo" href="index.html">
+            <span class="logo-icon">🌾</span>Agri<span>Forecast</span>
+        </a>
+        <div style="display:flex;align-items:center;gap:12px;">
+            <div class="user-chip">
+                <span class="avatar">🌾</span>
+                <span id="nav-user-name">Farmer</span>
+                <span class="badge badge-primary" style="font-size:0.7rem;">Farmer</span>
+            </div>
+            <button id="logout-btn" class="btn btn-ghost btn-sm">Logout</button>
+        </div>
+    </nav>
+
+    <div class="dashboard-layout">
+        <!-- Sidebar -->
+        <aside class="sidebar">
+            <nav class="sidebar-nav">
+                <div class="sidebar-section">Main</div>
+                <a href="#" class="active" onclick="showSection('overview')"><span class="icon">📊</span> Overview</a>
+                <a href="#" onclick="showSection('forecast')"><span class="icon">🤖</span> AI Forecast</a>
+                <a href="#" onclick="showSection('prices')"><span class="icon">📡</span> Live Prices</a>
+                <div class="sidebar-section">My Farm</div>
+                <a href="#" onclick="showSection('listings')"><span class="icon">🏪</span> My Listings</a>
+                <a href="#" onclick="showSection('alerts')"><span class="icon">🔔</span> Price Alerts</a>
+            </nav>
+        </aside>
+
+        <!-- Main Content -->
+        <main class="main-content">
+
+            <!-- Overview Section -->
+            <div id="section-overview">
+                <div class="page-header">
+                    <h2>Good morning, <span id="farmer-name">Farmer</span> 🌅</h2>
+                    <p>Here's your farm intelligence summary for today.</p>
+                </div>
+                <div class="grid-4" style="margin-bottom:28px;">
+                    <div class="stat-card">
+                        <div class="stat-value" id="stat-listings">—</div>
+                        <div class="stat-label">Active Listings</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-value" id="stat-qty">—</div>
+                        <div class="stat-label">Total Stock (kg)</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-value" id="stat-alerts">0</div>
+                        <div class="stat-label">Price Alerts Set</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-value trend-up">⬆</div>
+                        <div class="stat-label">Market Trend Today</div>
+                    </div>
+                </div>
+
+                <!-- Quick Forecast Widget -->
+                <div class="grid-2" style="margin-bottom:28px;">
+                    <div class="glass-card accent-border">
+                        <h3 style="margin-bottom:16px;">⚡ Quick Forecast</h3>
+                        <div class="form-group">
+                            <label>Select Crop</label>
+                            <select id="quick-crop-select"></select>
+                        </div>
+                        <div class="form-group">
+                            <label>Select Market (Mandi)</label>
+                            <select id="quick-market-select"></select>
+                        </div>
+                        <button class="btn btn-primary btn-full" id="quick-forecast-btn">Generate Forecast</button>
+                        <div id="quick-result" style="display:none;margin-top:20px;text-align:center;">
+                            <div style="font-size:0.8rem;color:var(--text-muted);">Predicted Price</div>
+                            <div id="quick-price"
+                                style="font-family:var(--font-heading);font-size:2.5rem;font-weight:800;color:var(--success); margin:4px 0;">
+                                —</div>
+                            <div id="quick-trend" class="badge" style="margin:0 auto;"></div>
+                            <div id="quick-confidence" style="font-size:0.8rem;color:var(--text-muted);margin-top:8px;">
+                            </div>
+                            <div
+                                style="margin-top:12px;padding:12px;background:var(--success-bg);border-radius:var(--radius-sm);">
+                                <div style="font-size:0.8rem;color:var(--success);font-weight:600;" id="sell-advice">📈
+                                    Calculating best sell time...</div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="glass-card">
+                        <h3 style="margin-bottom:16px;">📊 Price Chart</h3>
+                        <div class="chart-container" style="height:260px;">
+                            <canvas id="priceChart"></canvas>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Recent Listings -->
+                <div class="glass-card">
+                    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:20px;">
+                        <h3>My Recent Listings</h3>
+                        <button class="btn btn-accent btn-sm" onclick="showSection('listings')">View All</button>
+                    </div>
+                    <div id="recent-listings-list">
+                        <div class="skeleton" style="height:80px;margin-bottom:12px;"></div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Forecast Section -->
+            <div id="section-forecast" style="display:none;">
+                <div class="page-header">
+                    <h2>🤖 AI Price Forecast</h2>
+                    <p>Select crop and market to generate accurate price predictions.</p>
+                </div>
+                <div class="grid-2" style="gap:24px;">
+                    <div class="glass-card">
+                        <div class="form-group">
+                            <label>Market (Mandi)</label>
+                            <select id="f-market-select"></select>
+                        </div>
+                        <div class="form-group">
+                            <label>Crop</label>
+                            <select id="f-crop-select"></select>
+                        </div>
+                        <button class="btn btn-primary btn-full" id="forecast-btn">🤖 Generate Forecast</button>
+                    </div>
+                    <div class="glass-card" id="forecast-result-card" style="display:none;">
+                        <h3 style="margin-bottom:16px;">Forecast Result</h3>
+                        <div style="text-align:center;">
+                            <div id="fr-price"
+                                style="font-family:var(--font-heading);font-size:3rem;font-weight:800;color:var(--success);">
+                                —</div>
+                            <div style="font-size:0.9rem;color:var(--text-muted);">INR per Quintal</div>
+                            <div id="fr-trend" class="badge" style="margin:12px auto;"></div>
+                            <div id="fr-confidence" style="font-size:0.85rem;color:var(--text-muted);"></div>
+                        </div>
+                        <div
+                            style="margin-top:20px;padding:16px;background:var(--success-bg);border-radius:var(--radius-sm);text-align:center;">
+                            <div id="fr-advice" style="font-size:0.9rem;color:var(--success);font-weight:600;"></div>
+                        </div>
+                    </div>
+                </div>
+                <div class="glass-card" style="margin-top:24px;">
+                    <h3 style="margin-bottom:16px;">Historical Price Trend</h3>
+                    <div class="chart-container">
+                        <canvas id="forecastChart"></canvas>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Live Prices Section -->
+            <div id="section-prices" style="display:none;">
+                <div class="page-header">
+                    <h2>📡 Live Market Prices</h2>
+                    <p>Real-time prices from e-NAM — India's electronic national agriculture market.</p>
+                </div>
+                <div class="glass-card" style="margin-bottom:24px;">
+                    <div style="display:flex;gap:12px;flex-wrap:wrap;">
+                        <input type="text" id="price-search-commodity" placeholder="🔍 Search commodity..."
+                            style="flex:1;background:rgba(255,255,255,0.06);border:1px solid var(--border);border-radius:var(--radius-sm);padding:10px 14px;color:var(--text);font-family:var(--font-body);">
+                        <button class="btn btn-primary" onclick="loadLivePrices()">Refresh</button>
+                    </div>
+                </div>
+                <div class="glass-card">
+                    <div class="table-wrap">
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>Commodity</th>
+                                    <th>Market</th>
+                                    <th>State</th>
+                                    <th>Min Price</th>
+                                    <th>Max Price</th>
+                                    <th>Modal Price</th>
+                                    <th>Trend</th>
+                                </tr>
+                            </thead>
+                            <tbody id="prices-table-body">
+                                <tr>
+                                    <td colspan="7" style="text-align:center;color:var(--text-muted);">Loading...</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Listings Section -->
+            <div id="section-listings" style="display:none;">
+                <div class="page-header">
+                    <h2>🏪 My Listings</h2>
+                    <p>Post your crops for sale and manage existing listings.</p>
+                </div>
+                <button class="btn btn-accent" onclick="openListingModal()" style="margin-bottom:24px;">+ Post New
+                    Listing</button>
+                <div id="listings-grid" class="grid-3"></div>
+            </div>
+
+            <!-- Alerts Section -->
+            <div id="section-alerts" style="display:none;">
+                <div class="page-header">
+                    <h2>🔔 Price Alerts</h2>
+                    <p>Get notified when commodity prices hit your target.</p>
+                </div>
+                <div class="glass-card" style="max-width:480px;margin-bottom:28px;">
+                    <h3 style="margin-bottom:20px;">Set New Alert</h3>
+                    <div class="form-group">
+                        <label>Commodity Name</label>
+                        <input type="text" id="alert-crop" placeholder="e.g. Wheat">
+                    </div>
+                    <div class="form-group">
+                        <label>Condition</label>
+                        <select id="alert-condition">
+                            <option value="above">Price rises above ▲</option>
+                            <option value="below">Price falls below ▼</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label>Target Price (₹/Quintal)</label>
+                        <input type="number" id="alert-price" placeholder="2500">
+                    </div>
+                    <button class="btn btn-primary btn-full" id="create-alert-btn">Set Alert</button>
+                </div>
+                <div id="alerts-list"></div>
+            </div>
+
+        </main>
+    </div>
+
+    <!-- New Listing Modal -->
+    <div class="modal-overlay" id="listing-modal">
+        <div class="modal">
+            <div class="modal-header">
+                <h3>Post Crop Listing</h3>
+                <button class="modal-close" onclick="closeModal('listing-modal')">✕</button>
+            </div>
+            <div class="form-group">
+                <label>Crop Name</label>
+                <input type="text" id="l-crop" placeholder="e.g. Wheat">
+            </div>
+            <div class="grid-2" style="gap:12px;">
+                <div class="form-group">
+                    <label>Quantity (kg)</label>
+                    <input type="number" id="l-qty" placeholder="500">
+                </div>
+                <div class="form-group">
+                    <label>Asking Price (₹/Quintal)</label>
+                    <input type="number" id="l-price" placeholder="2200">
+                </div>
+            </div>
+            <div class="form-group">
+                <label>Location</label>
+                <input type="text" id="l-location" placeholder="City, State">
+            </div>
+            <div class="form-group">
+                <label>Description (optional)</label>
+                <input type="text" id="l-desc" placeholder="Grade, quality notes...">
+            </div>
+            <div class="form-group">
+                <label>Contact Number</label>
+                <input type="text" id="l-contact" placeholder="+91-XXXXXXXXXX">
+            </div>
+            <button class="btn btn-accent btn-full" id="post-listing-btn">Post Listing</button>
+        </div>
+    </div>
+
+    <script src="js/api.js"></script>
+    <script src="js/farmer.js"></script>
+</body>
+
+</html>

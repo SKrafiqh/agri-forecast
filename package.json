@@ -1,0 +1,9 @@
+{
+  "name": "agri-forecast",
+  "version": "1.0.0",
+  "description": "Agricultural Market Forecasting",
+  "scripts": {
+    "build": "sh c_engine/compile.sh",
+    "start": "npm run build && python3 -m pip install -r backend/requirements.txt && python3 -m backend.main"
+  }
+}

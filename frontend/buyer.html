@@ -1,0 +1,205 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AgriForecast — Buyer Dashboard</title>
+    <link rel="stylesheet" href="css/style.css">
+    <link
+        href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Inter:wght@400;500;600&display=swap"
+        rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+
+<body>
+    <div class="bg-animated"></div>
+
+    <!-- Price Ticker -->
+    <div class="ticker-wrap">
+        <div class="ticker-track" id="ticker-inner">Loading live prices...</div>
+    </div>
+
+    <!-- Navbar -->
+    <nav class="navbar">
+        <a class="nav-logo" href="index.html">🌾 Agri<span>Forecast</span></a>
+        <div style="display:flex;align-items:center;gap:12px;">
+            <div class="user-chip">
+                <span class="avatar">🛒</span>
+                <span id="nav-user-name">Buyer</span>
+                <span class="badge badge-warning" style="font-size:0.7rem;">Buyer</span>
+            </div>
+            <button id="logout-btn" class="btn btn-ghost btn-sm">Logout</button>
+        </div>
+    </nav>
+
+    <div class="dashboard-layout">
+        <aside class="sidebar">
+            <nav class="sidebar-nav">
+                <div class="sidebar-section">Main</div>
+                <a href="#" class="active" onclick="showSection('overview')"><span class="icon">📊</span> Overview</a>
+                <a href="#" onclick="showSection('browse')"><span class="icon">🏪</span> Browse Listings</a>
+                <a href="#" onclick="showSection('mybids')"><span class="icon">💬</span> My Bids</a>
+                <a href="#" onclick="showSection('prices')"><span class="icon">📡</span> Live Prices</a>
+            </nav>
+        </aside>
+
+        <main class="main-content">
+
+            <!-- Overview -->
+            <div id="section-overview">
+                <div class="page-header">
+                    <h2>Welcome back, <span id="buyer-name">Buyer</span> 🛒</h2>
+                    <p>Browse fresh produce listings and manage your bids.</p>
+                </div>
+                <div class="grid-4" style="margin-bottom:28px;">
+                    <div class="stat-card">
+                        <div class="stat-value" id="stat-available">—</div>
+                        <div class="stat-label">Available Listings</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-value" id="stat-my-bids">—</div>
+                        <div class="stat-label">My Active Bids</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-value" id="stat-accepted">0</div>
+                        <div class="stat-label">Accepted Bids</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-value trend-down">₹</div>
+                        <div class="stat-label">Avg Bid Price</div>
+                    </div>
+                </div>
+
+                <!-- Featured listings preview -->
+                <div class="glass-card" style="margin-bottom:24px;">
+                    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:20px;">
+                        <h3>🔥 Featured Listings</h3>
+                        <button class="btn btn-primary btn-sm" onclick="showSection('browse')">Browse All</button>
+                    </div>
+                    <div id="featured-listings" class="grid-3"></div>
+                </div>
+
+                <!-- Price overview chart -->
+                <div class="glass-card">
+                    <h3 style="margin-bottom:16px;">📊 Market Price Overview</h3>
+                    <div class="chart-container">
+                        <canvas id="marketChart"></canvas>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Browse -->
+            <div id="section-browse" style="display:none;">
+                <div class="page-header">
+                    <h2>🏪 Browse Listings</h2>
+                    <p>Find fresh produce directly from farmers. Place a bid to contact them.</p>
+                </div>
+                <div class="glass-card" style="margin-bottom:24px;">
+                    <div style="display:flex;gap:12px;flex-wrap:wrap;">
+                        <input type="text" id="browse-search" placeholder="🔍 Search crop..."
+                            style="flex:1;background:rgba(255,255,255,0.06);border:1px solid var(--border);border-radius:var(--radius-sm);padding:10px 14px;color:var(--text);font-family:var(--font-body);"
+                            oninput="filterListings()">
+                        <select id="browse-sort"
+                            style="background:rgba(255,255,255,0.06);border:1px solid var(--border);border-radius:var(--radius-sm);padding:10px 14px;color:var(--text);font-family:var(--font-body);"
+                            onchange="filterListings()">
+                            <option value="">Sort by: Default</option>
+                            <option value="price_asc">Price: Low to High</option>
+                            <option value="price_desc">Price: High to Low</option>
+                        </select>
+                    </div>
+                </div>
+                <div id="browse-grid" class="grid-3">
+                    <div class="skeleton" style="height:260px;"></div>
+                    <div class="skeleton" style="height:260px;"></div>
+                    <div class="skeleton" style="height:260px;"></div>
+                </div>
+            </div>
+
+            <!-- My Bids -->
+            <div id="section-mybids" style="display:none;">
+                <div class="page-header">
+                    <h2>💬 My Bids</h2>
+                    <p>Track all the bids you have placed on farmer listings.</p>
+                </div>
+                <div class="glass-card">
+                    <div class="table-wrap">
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>Crop</th>
+                                    <th>Farmer</th>
+                                    <th>Your Bid</th>
+                                    <th>Asking Price</th>
+                                    <th>Status</th>
+                                    <th>Placed</th>
+                                </tr>
+                            </thead>
+                            <tbody id="bids-table-body"></tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Live Prices -->
+            <div id="section-prices" style="display:none;">
+                <div class="page-header">
+                    <h2>📡 Live Market Prices</h2>
+                    <p>Compare prices across mandis before making purchase decisions.</p>
+                </div>
+                <div class="glass-card" style="margin-bottom:24px;">
+                    <div style="display:flex;gap:12px;">
+                        <input type="text" id="price-search" placeholder="🔍 Search commodity..."
+                            style="flex:1;background:rgba(255,255,255,0.06);border:1px solid var(--border);border-radius:var(--radius-sm);padding:10px 14px;color:var(--text);font-family:var(--font-body);">
+                        <button class="btn btn-primary" onclick="loadBuyerPrices()">Search</button>
+                    </div>
+                </div>
+                <div class="glass-card">
+                    <div class="table-wrap">
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>Commodity</th>
+                                    <th>Market</th>
+                                    <th>State</th>
+                                    <th>Min</th>
+                                    <th>Max</th>
+                                    <th>Modal</th>
+                                </tr>
+                            </thead>
+                            <tbody id="buyer-prices-tbody"></tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+
+        </main>
+    </div>
+
+    <!-- Bid Modal -->
+    <div class="modal-overlay" id="bid-modal">
+        <div class="modal">
+            <div class="modal-header">
+                <h3>Place a Bid</h3>
+                <button class="modal-close" onclick="closeBidModal()">✕</button>
+            </div>
+            <div id="bid-listing-info"
+                style="background:var(--bg-glass);border:1px solid var(--border);border-radius:var(--radius-sm);padding:16px;margin-bottom:20px;">
+            </div>
+            <div class="form-group">
+                <label>Your Bid Price (₹ per Quintal)</label>
+                <input type="number" id="bid-price" placeholder="e.g. 2100">
+            </div>
+            <div class="form-group">
+                <label>Message to Farmer (optional)</label>
+                <input type="text" id="bid-message" placeholder="e.g. Interested in bulk purchase">
+            </div>
+            <button class="btn btn-accent btn-full" id="submit-bid-btn">Submit Bid</button>
+        </div>
+    </div>
+
+    <script src="js/api.js"></script>
+    <script src="js/buyer.js"></script>
+</body>
+
+</html>

@@ -1,0 +1,241 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AgriForecast — Admin Dashboard</title>
+    <link rel="stylesheet" href="css/style.css">
+    <link
+        href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Inter:wght@400;500;600&display=swap"
+        rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+
+<body>
+    <div class="bg-animated"></div>
+
+    <!-- Navbar -->
+    <nav class="navbar">
+        <a class="nav-logo" href="index.html">🌾 Agri<span>Forecast</span></a>
+        <div style="display:flex;align-items:center;gap:12px;">
+            <div class="user-chip">
+                <span class="avatar">👑</span>
+                <span id="nav-user-name">Admin</span>
+                <span class="badge badge-danger" style="font-size:0.7rem;">Admin</span>
+            </div>
+            <span class="badge badge-success">● System OK</span>
+            <button id="logout-btn" class="btn btn-ghost btn-sm">Logout</button>
+        </div>
+    </nav>
+
+    <div class="dashboard-layout">
+        <aside class="sidebar">
+            <nav class="sidebar-nav">
+                <div class="sidebar-section">Admin Panel</div>
+                <a href="#" class="active" onclick="showSection('overview')"><span class="icon">📊</span> Platform
+                    Overview</a>
+                <a href="#" onclick="showSection('users')"><span class="icon">👥</span> User Management</a>
+                <a href="#" onclick="showSection('listings')"><span class="icon">🏪</span> All Listings</a>
+                <a href="#" onclick="showSection('upload')"><span class="icon">📁</span> CSV Upload</a>
+                <div class="sidebar-section">System</div>
+                <a href="#" onclick="showSection('health')"><span class="icon">🩺</span> System Health</a>
+            </nav>
+        </aside>
+
+        <main class="main-content">
+
+            <!-- Overview -->
+            <div id="section-overview">
+                <div class="page-header">
+                    <h2>👑 Platform Overview</h2>
+                    <p>Monitor the health and performance of AgriForecast.</p>
+                </div>
+                <div class="grid-4" style="margin-bottom:28px;">
+                    <div class="stat-card glow">
+                        <div class="stat-value" id="stat-total-users">—</div>
+                        <div class="stat-label">Total Users</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-value trend-up" id="stat-farmers">—</div>
+                        <div class="stat-label">Farmers</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-value" id="stat-buyers">—</div>
+                        <div class="stat-label">Buyers</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-value" id="stat-total-listings">—</div>
+                        <div class="stat-label">Active Listings</div>
+                    </div>
+                </div>
+                <div class="grid-2" style="margin-bottom:24px;">
+                    <div class="glass-card">
+                        <h3 style="margin-bottom:16px;">👥 User Distribution</h3>
+                        <div class="chart-container" style="height:240px;">
+                            <canvas id="userChart"></canvas>
+                        </div>
+                    </div>
+                    <div class="glass-card">
+                        <h3 style="margin-bottom:16px;">💰 Platform Value</h3>
+                        <div style="display:flex;flex-direction:column;gap:20px;padding-top:12px;">
+                            <div>
+                                <div style="font-size:0.8rem;color:var(--text-muted);">Total Trade Value</div>
+                                <div id="trade-value"
+                                    style="font-family:var(--font-heading);font-size:2rem;font-weight:800;color:var(--success);">
+                                    ₹—</div>
+                            </div>
+                            <div style="background:var(--success-bg);border-radius:var(--radius-sm);padding:16px;">
+                                <div style="font-size:0.85rem;color:var(--success);font-weight:600;">✅ All systems
+                                    operational</div>
+                                <div style="font-size:0.8rem;color:var(--text-muted);margin-top:4px;">API v2.0 · Backend
+                                    healthy · e-NAM connected</div>
+                            </div>
+                            <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;">
+                                <div
+                                    style="padding:12px;background:var(--bg-card);border-radius:var(--radius-sm);text-align:center;">
+                                    <div id="stat-admins" style="font-weight:700;">—</div>
+                                    <div style="font-size:0.75rem;color:var(--text-muted);">Admins</div>
+                                </div>
+                                <div
+                                    style="padding:12px;background:var(--bg-card);border-radius:var(--radius-sm);text-align:center;">
+                                    <div style="font-weight:700;color:var(--success);" id="stat-revenue">₹0</div>
+                                    <div style="font-size:0.75rem;color:var(--text-muted);">Est. Revenue</div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Users -->
+            <div id="section-users" style="display:none;">
+                <div class="page-header">
+                    <h2>👥 User Management</h2>
+                    <p>View, manage roles, and monitor user accounts.</p>
+                </div>
+                <div class="glass-card">
+                    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:16px;">
+                        <span id="user-count-label"
+                            style="color:var(--text-muted);font-size:0.875rem;">Loading...</span>
+                        <button class="btn btn-primary btn-sm" onclick="loadUsers()">Refresh</button>
+                    </div>
+                    <div class="table-wrap">
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>User</th>
+                                    <th>Email</th>
+                                    <th>Role</th>
+                                    <th>Avatar</th>
+                                    <th>Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody id="users-table-body">
+                                <tr>
+                                    <td colspan="5" style="text-align:center;"><span class="spinner"></span></td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Listings -->
+            <div id="section-listings" style="display:none;">
+                <div class="page-header">
+                    <h2>🏪 All Listings</h2>
+                    <p>Platform-wide crop listings from all farmers.</p>
+                </div>
+                <div class="glass-card">
+                    <div class="table-wrap">
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>Crop</th>
+                                    <th>Farmer</th>
+                                    <th>Qty</th>
+                                    <th>Price</th>
+                                    <th>Location</th>
+                                    <th>Status</th>
+                                    <th>Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody id="admin-listings-tbody"></tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+
+            <!-- CSV Upload -->
+            <div id="section-upload" style="display:none;">
+                <div class="page-header">
+                    <h2>📁 CSV Data Upload</h2>
+                    <p>Upload bulk historical price data or market information.</p>
+                </div>
+                <div class="glass-card" style="max-width:600px;">
+                    <div id="drop-zone"
+                        style="border:2px dashed var(--border);border-radius:var(--radius);padding:48px;text-align:center;cursor:pointer;transition:var(--transition);"
+                        onclick="document.getElementById('csv-file').click()">
+                        <div style="font-size:3rem;margin-bottom:16px;">📄</div>
+                        <h3 style="margin-bottom:8px;">Drop CSV file here</h3>
+                        <p style="color:var(--text-muted);margin-bottom:20px;">or click to browse</p>
+                        <span class="badge badge-info">CSV files only</span>
+                        <input type="file" id="csv-file" accept=".csv" style="display:none;"
+                            onchange="handleFileSelect(this)">
+                    </div>
+                    <div id="upload-result"
+                        style="display:none;margin-top:20px;padding:16px;background:var(--success-bg);border-radius:var(--radius-sm);border:1px solid rgba(82,217,164,0.3);">
+                    </div>
+                    <div style="margin-top:16px;">
+                        <p style="font-size:0.8rem;color:var(--text-muted);">Expected CSV columns: <code
+                                style="color:var(--accent);">date, market, crop, price, quantity</code></p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Health -->
+            <div id="section-health" style="display:none;">
+                <div class="page-header">
+                    <h2>🩺 System Health</h2>
+                    <p>Real-time status of all platform services.</p>
+                </div>
+                <div class="grid-2">
+                    <div class="glass-card">
+                        <h3 style="margin-bottom:20px;">Service Status</h3>
+                        <div style="display:flex;flex-direction:column;gap:14px;" id="health-status">
+                            <div class="skeleton" style="height:44px;"></div>
+                            <div class="skeleton" style="height:44px;"></div>
+                            <div class="skeleton" style="height:44px;"></div>
+                        </div>
+                    </div>
+                    <div class="glass-card">
+                        <h3 style="margin-bottom:20px;">API Information</h3>
+                        <div style="display:flex;flex-direction:column;gap:12px;font-size:0.875rem;">
+                            <div style="display:flex;justify-content:space-between;"><span
+                                    style="color:var(--text-muted);">Version</span><strong>2.0.0</strong></div>
+                            <div style="display:flex;justify-content:space-between;"><span
+                                    style="color:var(--text-muted);">Auth Mode</span><strong>JWT (Mock)</strong></div>
+                            <div style="display:flex;justify-content:space-between;"><span
+                                    style="color:var(--text-muted);">Database</span><strong>In-Memory +
+                                    Supabase</strong></div>
+                            <div style="display:flex;justify-content:space-between;"><span
+                                    style="color:var(--text-muted);">e-NAM API</span><strong>data.gov.in</strong></div>
+                            <div style="display:flex;justify-content:space-between;"><span
+                                    style="color:var(--text-muted);">C Engine</span><strong>forecast.dll</strong></div>
+                            <div style="display:flex;justify-content:space-between;"><span
+                                    style="color:var(--text-muted);">CORS</span><strong
+                                    style="color:var(--success);">Open (Dev)</strong></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+        </main>
+    </div>
+
+    <script src="js/api.js"></script>
+    <script src="js/admin.js"></script>
+</body>
+
+</html>
